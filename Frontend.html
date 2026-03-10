@@ -1,0 +1,1133 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="icon" type="image/png" href="/static/logo-1.png">
+      <title>MonitorGrid</title>
+      <style>
+:root {
+
+      /* FOOTER */
+    .footer {
+      margin-left: 260px;              /* align with main content */
+      background: var(--topbar-bg);
+      color: var(--sidebar-text);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;   /* ← makes text bold */
+
+    }
+
+    @media (max-width: 768px) {
+      .footer {
+        margin-left: 0;
+      }
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main {
+      flex: 1;
+    }
+/*--------------------------------------------------------------------------------*/
+
+  /* Sidebar */
+  --sidebar-bg:  linear-gradient(360deg,  #231942, #E0B1CB);
+  --sidebar-text: #000000;
+  --sidebar-hover: rgba(255, 255, 255, 0.15);
+  --sidebar-active: rgba(255, 255, 255, 0.25);
+
+  /* Main Background */
+  --page-bg: #ece4e6;           /* soft clean lavender */
+  --topbar-bg: linear-gradient(300deg, #231942, #E0B1CB);        /* very light purple header */
+
+  /* Cards */
+  --card-bg: #dfcceb;
+  --border: #DDD6FE;
+
+  /* Text */
+  --text: #000000;
+  --text-light: #4B5563;
+  --muted: #151618;
+
+  /* Status Colors */
+  --success: #16A34A;           /* Running */
+  --warning: #F59E0B;
+  --danger: #DC2626;            /* Stopped */
+
+  /* Action Buttons */
+  --accent: #7C3AED;            /* Primary purple */
+  --accent-hover: #6D28D9;
+
+  /* Styling */
+  --radius: 0.75rem;
+  --shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+  --transition: all 0.25s ease;
+}
+
+
+        [data-theme='dark'] {
+          /* Dark theme - matching login page right panel */
+          --sidebar-bg: #1e1b4b;
+          --accent: #32b643;
+          --accent-hover: #2cb63f;
+          --muted: #bac1cc;
+          --card-bg: #1e1b4b;
+          --page-bg: #0f172a;
+          --topbar-bg: #1e1b4b;
+          --success: #14d32d;
+          --warning: #f59e0b; 
+          --danger: #be2424;
+          --border: var(--sidebar-text);gba(255, 255, 255, 0.233);
+          --text: #f8fafc;
+          --text-light: #a1a1aa;
+          --sidebar-text: #e2e8f0;
+          --sidebar-hover: rgba(255, 255, 255, 0.15);
+          --sidebar-active: rgba(139, 92, 246, 0.3);
+        }
+
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          background-color: var(--page-bg);
+          color: var(--text);
+          line-height: 1.5;
+          min-height: 100vh;
+          transition: var(--transition);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: 260px;
+          background: var(--sidebar-bg);
+          color: #ecf0f1;
+          padding-top: 18px;
+          display: flex;
+          flex-direction: column;
+          z-index: 100;
+        }
+
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 18px;
+          border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .brand .logo {
+          width: 42px;
+          height: 36px;
+          border-radius: 8px;
+          //background: #F5F5F0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 700;
+          color: #7c3aed;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .brand h1 {
+          font-size: 16px;
+          margin: 0;
+          color: black;
+	  color: var(--sidebar-text);
+        }
+
+        .nav {
+          flex: 1;
+          padding: 12px 0;
+          overflow: auto;
+        }
+
+        .nav ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        .nav li {
+          padding: 12px 18px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          color: var(--sidebar-text);
+          transition: all 0.2s;
+        }
+
+	 .brand-title {
+           margin: 0;
+           color: var(--sidebar-text); /* Works for light + dark */
+         }
+
+        .nav li:hover, .nav li.active {
+          background: var(--sidebar-hover);
+          color: var(--sidebar-text);
+          border-radius: 6px;
+          margin: 0 8px;
+        }
+        
+        .nav li.active {
+          background: var(--sidebar-active);
+          font-weight: 500;
+        }
+
+        .nav li .icon {
+          width: 18px;
+          height: 18px;
+          opacity: 0.9;
+        }
+
+        .caption {
+          font-size: 12px;
+          color: var(--sidebar-text);
+          padding: 10px 18px;
+          text-transform: uppercase;
+          margin-top: 10px;
+        }
+
+        /* TOP BAR */
+        .topbar {
+          margin-left: 260px;
+          height: 60px;
+          background: var(--topbar-bg);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 18px;
+          border-bottom: 1px solid var(--border);
+          position: sticky;
+          top: 0;
+          z-index: 90;
+        }
+
+        .topbar .left {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .menu-toggle {
+          display: none;
+          padding: 8px;
+          border-radius: 6px;
+          background: transparent;
+          border: 1px solid var(--border);
+          cursor: pointer;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+          margin-left: 260px;
+          padding: 20px;
+          transition: var(--transition);
+        }
+
+        .row {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 18px;
+          margin-bottom: 18px;
+        }
+
+        .card {
+          background: var(--card-bg);
+          border-radius: 12px;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+          padding: 20px;
+          border: 0px solid var(--border);
+          transition: var(--transition);
+        }
+        
+        .card:hover {
+          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 16px;
+          padding-bottom: 12px;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+          font-size: 18px;
+          font-weight: 600;
+          margin: 0;
+          color: var(--text);
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .metrics-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 12px;
+          margin-top: 16px;
+        }
+
+        .metric {
+          background: var(--page-bg);
+          padding: 12px;
+          border-radius: 6px;
+          border: 0px solid var(--border);
+          font-size: 13px;
+        }
+
+        .metric .label {
+          font-size: 12px;
+          color: var(--muted);
+          margin-bottom: 4px;
+        }
+
+        .metric .value {
+          font-size: 18px;
+          font-weight: 600;
+          color: var(--text);
+          word-break: break-all;
+        }
+
+        .btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 8px 16px;
+          border-radius: 6px;
+          border: none;
+          font-weight: 500;
+          cursor: pointer;
+          transition: var(--transition);
+          gap: 6px;
+        }
+
+        .btn-primary {
+          background: var(--accent);
+          color: white;
+          transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+          background: var(--accent-hover);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+        }
+
+        .btn-danger {
+          background: var(--danger);
+          color: white;
+        }
+
+        .btn-sm {
+          padding: 4px 10px;
+          font-size: 13px;
+        }
+
+        .status {
+          display: inline-flex;
+          align-items: center;
+          padding: 4px 10px;
+          border-radius: 12px;
+          font-size: 12px;
+          font-weight: 500;
+        }
+
+        .status.running {
+          background: rgba(16, 185, 129, 0.1);
+          color: var(--success);
+        }
+
+        .status.stopped {
+          background: rgba(239, 68, 68, 0.1);
+          color: var(--danger);
+        }
+
+        .status.starting,
+        .status.stopping,
+        .status.restarting {
+          background: rgba(245, 158, 11, 0.1);
+          color: var(--warning);
+        }
+
+        .log-container {
+          height: 220px;
+          overflow-y: auto;
+          background: var(--page-bg);
+          border: 0px solid var(--border);
+          border-radius: 6px;
+          padding: 12px;
+          font-family: monospace;
+          font-size: 13px;
+          white-space: pre-wrap;
+          margin-top: 12px;
+        }
+
+        .log-entry {
+          margin-bottom: 4px;
+          line-height: 1.4;
+        }
+
+        .spinner {
+          display: inline-block;
+          width: 16px;
+          height: 16px;
+          border: 2px solid rgba(255, 255, 255, 0.3);
+          border-radius: 50%;
+          border-top-color: white;
+          animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        .tab-content {
+          display: none;
+        }
+
+        .tab-content.active {
+          display: block;
+        }
+
+        @media (max-width: 768px) {
+          .sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+          }
+
+          .sidebar.show {
+            transform: translateX(0);
+          }
+
+          .topbar, .main {
+            margin-left: 0;
+          }
+
+          .menu-toggle {
+            display: inline-block;
+          }
+
+          .row {
+            grid-template-columns: 1fr;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <!-- SIDEBAR -->
+      <a href="/Frontend.html" style="text-decoration:none; color:inherit;">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+        <div class="logo">
+            <img src="/static/logo.png" alt="MonitorGrid Logo" style="width: auto; height:100%; object-fit:initial; border-radius:1px;">
+        </div>
+        <div style="display:flex; align-items:baseline;">
+	<h1 class="brand-title">MonitorGrid</h1>
+      <h6 style="margin:0 0 0 10px; color:rgb(165,149,149);">  </h6>
+    </div>
+        </div>
+ </a>
+        <nav class="nav">
+          <div class="caption">Monitoring</div>
+          <ul>
+            <li class="active" data-tab="applications">
+              <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 8h4V4h12v16H4v-4H0v-8h4zm10 2v8h6v-8h-6zM4 10H2v4h2v-4zm4 6H6v2h2v-2z"/></svg>
+              Applications
+            </li>
+            <li data-tab="server">
+              <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 1h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm0 8h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm0 8h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/></svg>
+              Server Details
+            </li>
+          </ul>
+
+          <div class="caption">System</div>
+          <ul>
+            <li id="toggle-theme">
+              <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8z"/></svg>
+              Toggle Theme
+            </li>
+          </ul>
+          <ul>
+            <li>
+              <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </li>
+          </ul>
+        </nav>
+
+      </aside>
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="left">
+          <button class="menu-toggle" id="menuToggle">☰</button>
+          <div " class="muted" id="viewTitle"><h2>Applications</h2></div>
+        </div>
+        <div class="right">
+          <div class="status running" id="connectionStatus">
+            <span class="spinner"></span> Connecting...
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="main" id="main">
+        <!-- Applications Tab -->
+        <div class="tab-content active" id="applications">
+          <div class="row">
+            <!-- Alloy Card -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                  </svg>
+                  Alloy
+                </h2>
+                <span class="status" id="alloyStatus">stopped</span>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric">
+                  <div class="label">PID</div>
+                  <div class="value" id="alloyPid">-</div>
+                </div>
+                <div class="metric">
+                  <div class="label">Uptime</div>
+                  <div class="value" id="alloyUptime">-</div>
+                </div>
+                <div class="metric">
+                  <div class="label">CPU</div>
+                  <div class="value" id="alloyCpu">-</div>
+                </div>
+                <div class="metric">
+                  <div class="label">Memory</div>
+                  <div class="value" id="alloyMemory">-</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 16px; display: flex; gap: 8px;">
+                <button class="btn btn-primary" id="startAlloy">Start</button>
+                <button class="btn btn-danger" id="stopAlloy" disabled>Stop</button>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <div class="label"><b>Application Info</b></div>
+                <div class="metric" id="alloyInfo"></div>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <div class="label"><b>Recent Logs (last 10 lines)</b></div>
+                <div class="log-container" id="alloyLogs"></div>
+              </div>
+            </div>
+
+            <!-- Loki Card -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                  </svg>
+                  Loki
+                </h2>
+                <span class="status" id="lokiStatus">stopped</span>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric">
+                  <div class="label">PID</div>
+                  <div class="value" id="lokiPid">-</div>
+                </div>
+                <div class="metric">
+                  <div class="label">Uptime</div>
+                  <div class="value" id="lokiUptime">-</div>
+                </div>
+                <div class="metric">
+                  <div class="label">CPU</div>
+                  <div class="value" id="lokiCpu">-</div>
+                </div>
+                <div class="metric">
+                  <div class="label">Memory</div>
+                  <div class="value" id="lokiMemory">-</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 16px; display: flex; gap: 8px;">
+                <button class="btn btn-primary" id="startLoki">Start</button>
+                <button class="btn btn-danger" id="stopLoki" disabled>Stop</button>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <div class="label"><b>Application Info</b></div>
+                <div class="metric" id="lokiInfo"></div>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <div class="label"><b>Recent Logs (last 10 lines)</b></div>
+                <div class="log-container" id="lokiLogs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Server Details Tab -->
+        <div class="tab-content" id="server">
+          <div class="card">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+              </svg>
+              Server Information
+            </h2>
+
+            <div class="row" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="metric">
+                <div class="label">Hostname</div>
+                <div class="value" id="serverHostname">-</div>
+              </div>
+              <div class="metric">
+                <div class="label">OS</div>
+                <div class="value" id="serverOs">-</div>
+              </div>
+              <div class="metric">
+                <div class="label">Uptime</div>
+                <div class="value" id="serverUptime">-</div>
+              </div>
+              <div class="metric">
+                <div class="label">Load Average (1 / 5 / 15 min)</div>
+                <div class="value" id="serverLoad">-</div>
+              </div>
+            </div>
+
+            <h3 style="margin: 24px 0 12px 0;">CPU Usage</h3>
+            <div class="metric" style="margin-bottom: 16px;">
+              <div class="progress" style="height: 10px; background: var(--page-bg); border-radius: 5px; overflow: hidden;">
+                <div id="cpuUsageBar" style="height: 100%; width: 0%; background: var(--accent); transition: width 0.5s ease;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                <span class="label" id="cpuUsageText">0%</span>
+              </div>
+            </div>
+
+            <h3 style="margin: 24px 0 12px 0;">Memory Usage</h3>
+            <div class="metric" style="margin-bottom: 16px;">
+              <div class="progress" style="height: 10px; background: var(--page-bg); border-radius: 5px; overflow: hidden;">
+                <div id="memoryUsageBar" style="height: 100%; width: 0%; background: var(--accent); transition: width 0.5s ease;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                <span class="label" id="memoryUsageText">0 MB / 0 MB (0%)</span>
+              </div>
+            </div>
+
+            <h3 style="margin: 24px 0 12px 0;">Disk Usage</h3>
+            <div id="diskUsage"></div>
+          </div>
+        </div>
+      </main>
+      <script>
+      
+        // ---------------- CONFIG ----------------
+        const CONFIG = {
+          apiUrl: 'http://10.0.15.137:5000/api', // change this if backend IP/port is different
+          statusIntervalMs: 5000,
+          serverInfoIntervalMs: 5000,   //server refresh interval
+          logsLines: 10
+        };
+
+        // ---------------- STATE ----------------
+        const state = {
+          alloy: {
+            status: 'stopped',
+            metrics: { pid: null, uptime: 0, cpu: 0, memory: 0 },
+            logs: []
+          },
+          loki: {
+            status: 'stopped',
+            metrics: { pid: null, uptime: 0, cpu: 0, memory: 0 },
+            logs: []
+          },
+          appsInfo: {},
+          server: {
+            hostname: '-',
+            os: '-',
+            uptime: 0,
+            load: [0, 0, 0],
+            cpuPercent: 0,
+            memory: { total: 0, used: 0, free: 0 },
+            disk: { total: 0, used: 0, free: 0, percent: 0 }
+          },
+          theme: localStorage.getItem('theme') || 'light',
+          connected: false
+        };
+
+        // ---------------- DOM ELEMENTS ----------------
+        const elements = {
+          body: document.body,
+          toggleTheme: document.getElementById('toggle-theme'),
+          tabs: document.querySelectorAll('.nav li[data-tab]'),
+          tabContents: document.querySelectorAll('.tab-content'),
+          viewTitle: document.getElementById('viewTitle'),
+          connectionStatus: document.getElementById('connectionStatus'),
+
+          // Alloy
+          alloyStatus: document.getElementById('alloyStatus'),
+          alloyPid: document.getElementById('alloyPid'),
+          alloyUptime: document.getElementById('alloyUptime'),
+          alloyCpu: document.getElementById('alloyCpu'),
+          alloyMemory: document.getElementById('alloyMemory'),
+          alloyLogs: document.getElementById('alloyLogs'),
+          alloyInfo: document.getElementById('alloyInfo'),
+          startAlloy: document.getElementById('startAlloy'),
+          stopAlloy: document.getElementById('stopAlloy'),
+
+          // Loki
+          lokiStatus: document.getElementById('lokiStatus'),
+          lokiPid: document.getElementById('lokiPid'),
+          lokiUptime: document.getElementById('lokiUptime'),
+          lokiCpu: document.getElementById('lokiCpu'),
+          lokiMemory: document.getElementById('lokiMemory'),
+          lokiLogs: document.getElementById('lokiLogs'),
+          lokiInfo: document.getElementById('lokiInfo'),
+          startLoki: document.getElementById('startLoki'),
+          stopLoki: document.getElementById('stopLoki'),
+
+          // Server
+          serverHostname: document.getElementById('serverHostname'),
+          serverOs: document.getElementById('serverOs'),
+          serverUptime: document.getElementById('serverUptime'),
+          serverLoad: document.getElementById('serverLoad'),
+          cpuUsageBar: document.getElementById('cpuUsageBar'),
+          cpuUsageText: document.getElementById('cpuUsageText'),
+          memoryUsageBar: document.getElementById('memoryUsageBar'),
+          memoryUsageText: document.getElementById('memoryUsageText'),
+          diskUsage: document.getElementById('diskUsage'),
+
+          // Layout
+          menuToggle: document.getElementById('menuToggle'),
+          sidebar: document.getElementById('sidebar')
+        };
+
+        // ---------------- THEME ----------------
+        function applyTheme() {
+          if (state.theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          } else {
+            document.documentElement.removeAttribute('data-theme');
+          }
+          localStorage.setItem('theme', state.theme);
+        }
+
+        function toggleTheme() {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          applyTheme();
+        }
+
+        // ---------------- TABS ----------------
+        function switchTab(tabId) {
+          elements.tabs.forEach(tab => {
+            if (tab.dataset.tab === tabId) tab.classList.add('active');
+            else tab.classList.remove('active');
+          });
+
+          elements.tabContents.forEach(content => {
+            if (content.id === tabId) content.classList.add('active');
+            else content.classList.remove('active');
+          });
+
+          const tabNode = document.querySelector(`.nav li[data-tab="${tabId}"]`);
+          if (tabNode) elements.viewTitle.textContent = tabNode.textContent.trim();
+
+          if (window.innerWidth <= 768) {
+            elements.sidebar.classList.remove('show');
+          }
+        }
+
+
+        function getToken() {
+      const t = localStorage.getItem("token");
+      if (!t) {
+        window.location.href = "login.html"; // or login page
+        return null;
+      }
+      return t;
+    }
+
+    async function api(url, options = {}) {
+      const token = getToken();
+      if (!token) return;
+
+      const defaultHeaders = {
+        "Authorization": "Bearer " + token
+      };
+
+      options.headers = { 
+        ...defaultHeaders, 
+        ...(options.headers || {}) 
+      };
+
+      try {
+        const res = await fetch(url, options);
+
+        // Auto logout on expired token
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          alert("Session expired. Please login again.");
+          window.location.href = "login.html";
+          return;
+        }
+
+        return res;
+      } catch (err) {
+        console.error("API Error:", err);
+        return null;
+      }
+    }
+    async function logout() {
+      await api("http://10.0.15.137:5000/auth/logout", { method: "POST" });
+
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    }
+
+        // ---------------- API CALLS ----------------
+        async function fetchStatusAndLogs() {
+          try {
+            const res = await api(`${CONFIG.apiUrl}/status`);
+            const data = await res.json();
+            console.log(data)
+            state.connected = true;
+
+            ['alloy', 'loki'].forEach(app => {
+              if (data[app]) {
+                state[app].status = data[app].status;
+                state[app].metrics = {
+                  pid: data[app].pid,
+                  uptime: data[app].uptime,
+                  cpu: data[app].cpu_percent,
+                  memory: data[app].memory_percent
+                };
+              }
+            });
+
+            await Promise.all([
+              fetchLogs('alloy'),
+              fetchLogs('loki')
+            ]);
+
+          } catch (err) {
+            console.error('Error fetching status/logs:', err);
+            state.connected = false;
+          } finally {
+            updateUI();
+          }
+        }
+
+        async function fetchLogs(app) {
+          try {
+            const res = await api(
+              `${CONFIG.apiUrl}/logs/${app}?lines=${CONFIG.logsLines}`
+            );
+            const data = await res.json();
+            state[app].logs = data.logs || [];
+          } catch (err) {
+            console.error(`Error fetching logs for ${app}:`, err);
+          }
+        }
+
+        async function fetchServerInfo() {
+          try {
+            const res = await api(`${CONFIG.apiUrl}/server/info`);
+            const data = await res.json();
+
+            state.server.hostname = data.hostname;
+            state.server.os = data.os;
+            state.server.uptime = data.uptime;
+            state.server.load = data.load_avg || [0, 0, 0];
+            state.server.cpuPercent = data.cpu_percent || 0;
+
+            const totalMB = data.memory.total / (1024 * 1024);
+            const usedMB = data.memory.used / (1024 * 1024);
+            const freeMB = data.memory.available / (1024 * 1024);
+
+            state.server.memory = {
+              total: totalMB,
+              used: usedMB,
+              free: freeMB
+            };
+
+            const totalGB = data.disk.total / (1024 * 1024 * 1024);
+            const usedGB = data.disk.used / (1024 * 1024 * 1024);
+            const freeGB = data.disk.free / (1024 * 1024 * 1024);
+
+            state.server.disk = {
+              total: totalGB,
+              used: usedGB,
+              free: freeGB,
+              percent: data.disk.percent
+            };
+
+            updateServerUI();
+          } catch (err) {
+            console.error('Error fetching server info:', err);
+          }
+        }
+
+        async function fetchAppsInfo() {
+          try {
+            const res = await api(`${CONFIG.apiUrl}/apps/info`);
+            const data = await res.json();
+            state.appsInfo = data || {};
+            updateAppInfoUI();
+          } catch (err) {
+            console.error('Error fetching apps info:', err);
+          }
+        }
+
+        async function controlApp(app, action) {
+          try {
+            setAppStatus(app, action === 'start' ? 'starting' :
+                              action === 'stop' ? 'stopping' : 'restarting');
+
+            const res = await api(`${CONFIG.apiUrl}/control/${app}/${action}`, {
+              method: 'GET'
+            });
+
+            if (!res.ok) {
+              const errBody = await res.json().catch(() => ({}));
+              throw new Error(errBody.detail || `HTTP ${res.status}`);
+			  }else{
+						console.log(await res.json())
+					}
+
+            await fetchStatusAndLogs();
+          } catch (err) {
+            console.error(`Error ${action} ${app}:`, err);
+            setAppStatus(app, 'stopped');
+          } finally {
+            updateUI();
+          }
+        }
+
+        function setAppStatus(app, status) {
+          state[app].status = status;
+        }
+
+        // ---------------- UI UPDATE ----------------
+        function updateUI() {
+          // Connection status
+          if (state.connected) {
+            elements.connectionStatus.innerHTML = '<span style="color: var(--success)">●</span> Connected';
+          } else {
+            elements.connectionStatus.innerHTML = '<span class="spinner"></span> Connecting...';
+          }
+
+          updateAppUI('alloy');
+          updateAppUI('loki');
+          updateAppInfoUI();
+        }
+
+        function updateAppUI(app) {
+          const appState = state[app];
+
+          const statusEl = document.getElementById(`${app}Status`);
+          const pidEl = document.getElementById(`${app}Pid`);
+          const uptimeEl = document.getElementById(`${app}Uptime`);
+          const cpuEl = document.getElementById(`${app}Cpu`);
+          const memEl = document.getElementById(`${app}Memory`);
+          const logsEl = document.getElementById(`${app}Logs`);
+          const startBtn = document.getElementById(`start${capitalize(app)}`);
+          const stopBtn = document.getElementById(`stop${capitalize(app)}`);
+
+          // Status text & class
+          const status = appState.status || 'stopped';
+          statusEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+          statusEl.className = `status ${status}`;
+
+          // Metrics
+          pidEl.textContent = appState.metrics.pid || '-';
+          uptimeEl.textContent = appState.metrics.uptime
+            ? formatUptime(appState.metrics.uptime)
+            : '-';
+          cpuEl.textContent = appState.metrics.cpu
+            ? `${appState.metrics.cpu.toFixed(1)}%`
+            : '0%';
+          memEl.textContent = appState.metrics.memory
+            ? `${appState.metrics.memory.toFixed(1)}%`
+            : '0%';
+
+          // Logs
+          if (logsEl) {
+            logsEl.innerHTML = (appState.logs || [])
+              .map(line => `<div class="log-entry">${escapeHtml(line)}</div>`)
+              .join('');
+            logsEl.scrollTop = logsEl.scrollHeight;
+          }
+
+          // Buttons
+          const isRunning = status === 'running';
+          const isBusy = ['starting', 'stopping', 'restarting'].includes(status);
+
+          if (startBtn) startBtn.disabled = isRunning || isBusy;
+          if (stopBtn) stopBtn.disabled = !isRunning || isBusy;
+        }
+
+        function updateAppInfoUI() {
+          const alloyInfo = state.appsInfo.alloy;
+          const lokiInfo = state.appsInfo.loki;
+
+          if (alloyInfo && elements.alloyInfo) {
+            elements.alloyInfo.innerHTML = `
+              <div class="label"><b>Name:</b> ${escapeHtml(alloyInfo.name || 'Alloy')}</div>
+              <div class="label" style="margin-top:6px;"><b>Config:</b> ${escapeHtml(alloyInfo.config || '')}</div>
+              <div class="label" style="margin-top:6px;"><b>Port:</b> ${alloyInfo.port || '-'}</div>
+              <div class="label" style="margin-top:6px;"><b>Log File:</b> ${escapeHtml(alloyInfo.log_file || '')}</div>
+            `;
+          }
+
+          if (lokiInfo && elements.lokiInfo) {
+            elements.lokiInfo.innerHTML = `
+              <div class="label"><b>Name:</b> ${escapeHtml(lokiInfo.name || 'Loki')}</div>
+              <div class="label" style="margin-top:6px;"><b>Config:</b> ${escapeHtml(lokiInfo.config || '')}</div>
+              <div class="label" style="margin-top:6px;"><b>Port:</b> ${lokiInfo.port || '-'}</div>
+              <div class="label" style="margin-top:6px;"><b>Log File:</b> ${escapeHtml(lokiInfo.log_file || '')}</div>
+            `;
+          }
+        }
+
+        function updateServerUI() {
+          const s = state.server;
+
+          elements.serverHostname.textContent = s.hostname;
+          elements.serverOs.textContent = s.os;
+          elements.serverUptime.textContent = formatUptime(s.uptime);
+          elements.serverLoad.textContent = s.load.join('  ');
+
+          const cpu = s.cpuPercent || 0;
+          elements.cpuUsageBar.style.width = `${cpu}%`;
+          elements.cpuUsageText.textContent = `${cpu.toFixed(1)}%`;
+
+          const total = s.memory.total || 0;
+          const used = s.memory.used || 0;
+          const percent = total ? (used / total * 100) : 0;
+
+          elements.memoryUsageBar.style.width = `${percent}%`;
+          elements.memoryUsageText.textContent =
+            `${Math.round(used)} MB / ${Math.round(total)} MB (${percent.toFixed(1)}%)`;
+
+          const disk = s.disk;
+          const diskHtml = `
+            <div class="metric">
+              <div class="label"><b>Storage space:</b></div>
+              <div>${disk.percent.toFixed(1)}% used</div>
+              <div style="height: 10px; background: var(--page-bg); border-radius: 5px; overflow: hidden; margin-top: 4px;">
+                <div style="height: 100%; width: ${disk.percent}%; background: var(--accent);"></div>
+              </div>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+                ${disk.used.toFixed(1)} GB used of ${disk.total.toFixed(1)} GB
+              </div>
+            </div>
+          `;
+          elements.diskUsage.innerHTML = diskHtml;
+        }
+
+        // ---------------- HELPERS ----------------
+        function capitalize(str) {
+          return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function formatUptime(seconds) {
+          seconds = Math.floor(seconds || 0);
+          const days = Math.floor(seconds / 86400);
+          const hours = Math.floor((seconds % 86400) / 3600);
+          const minutes = Math.floor((seconds % 3600) / 60);
+          const secs = seconds % 60;
+
+          const parts = [];
+          if (days > 0) parts.push(`${days}d`);
+          if (hours > 0) parts.push(`${hours}h`);
+          if (minutes > 0) parts.push(`${minutes}m`);
+          if (secs > 0 || parts.length === 0) parts.push(`${secs}s`);
+          return parts.join(' ');
+        }
+
+        function escapeHtml(str) {
+          if (str == null) return '';
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        }
+
+        // ---------------- INIT ----------------
+        function setupEventListeners() {
+          // Theme
+          elements.toggleTheme.addEventListener('click', toggleTheme);
+
+          // Tabs
+          elements.tabs.forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+          });
+
+          // Start/stop buttons
+          elements.startAlloy.addEventListener('click', () => controlApp('alloy', 'start'));
+          elements.stopAlloy.addEventListener('click', () => controlApp('alloy', 'stop'));
+          elements.startLoki.addEventListener('click', () => controlApp('loki', 'start'));
+          elements.stopLoki.addEventListener('click', () => controlApp('loki', 'stop'));
+
+          // Mobile menu
+          elements.menuToggle.addEventListener('click', () => {
+            elements.sidebar.classList.toggle('show');
+          });
+
+          document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 &&
+                !elements.sidebar.contains(e.target) &&
+                e.target !== elements.menuToggle) {
+              elements.sidebar.classList.remove('show');
+            }
+          });
+        }
+
+        function init() {
+          applyTheme();
+          setupEventListeners();
+
+          // First load
+          fetchStatusAndLogs();
+          fetchServerInfo();
+          fetchAppsInfo();
+
+          // Periodic refresh
+          setInterval(fetchStatusAndLogs, CONFIG.statusIntervalMs);
+          setInterval(fetchServerInfo, CONFIG.serverInfoIntervalMs);
+          // Apps info changes rarely; refresh every minute
+          setInterval(fetchAppsInfo, 30000);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+      </script>
+      <footer class="footer">
+        <span>© 2026 MonitorGrid — Abhishek S. All rights reserved.</span>
+      </footer>
+    </body>
+    </html>
